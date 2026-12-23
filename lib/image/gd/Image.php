@@ -39,7 +39,11 @@ class Image extends AbstractImage
                 (is_resource($this->data) && get_resource_type($this->data) === 'gd')
                 || $this->data instanceof \GdImage
             ) {
-                imagedestroy($this->data);
+                if (version_compare(PHP_VERSION, '8.0.0', '<')) {
+                    imagedestroy($this->data);
+                }
+                $this->data = null;
+
             }
             $this->data = null;
         }
@@ -124,11 +128,16 @@ class Image extends AbstractImage
         $dest = $this->createImage($width, $height, 'crop');
 
         if (imagecopy($dest, $this->data, 0, 0, $x, $y, $width, $height) === false) {
-            imagedestroy($dest);
+            if (version_compare(PHP_VERSION, '8.0.0', '<')) {
+                imagedestroy($dest);
+            }
+            unset($dest);
             throw new RuntimeException('Image crop operation failed');
         }
 
-        imagedestroy($this->data);
+        if (version_compare(PHP_VERSION, '8.0.0', '<')) {
+            imagedestroy($this->data);
+        }
 
         $this->data = $dest;
 
@@ -256,11 +265,16 @@ class Image extends AbstractImage
         imagealphablending($dest, false);
 
         if ($success === false) {
-            imagedestroy($dest);
+            if (version_compare(PHP_VERSION, '8.0.0', '<')) {
+                imagedestroy($dest);
+            }
+            unset($dest);
             throw new RuntimeException('Image resize operation failed');
         }
 
-        imagedestroy($this->data);
+        if (version_compare(PHP_VERSION, '8.0.0', '<')) {
+            imagedestroy($this->data);
+        }
 
         $this->data = $dest;
 
@@ -289,7 +303,9 @@ class Image extends AbstractImage
             throw new RuntimeException('Image rotate operation failed');
         }
 
-        imagedestroy($this->data);
+        if (version_compare(PHP_VERSION, '8.0.0', '<')) {
+            imagedestroy($this->data);
+        }
         $this->data = $resource;
 
         return $this;
